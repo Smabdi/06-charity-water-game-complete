@@ -11,16 +11,68 @@
   <!-- Cloud Header -->
   <header class="cloud-header">
     <div class="header-boxes">
-      <div class="box small">💧 <span id="score">0</span></div>
-      <div class="box large">💧 Water Drop</div>
-      <div class="box small">⏳ <span id="timer">60</span></div>
+      <div class="box small" aria-hidden="true">💧 <span id="score" aria-live="polite">0</span></div>
+      <div class="box large">
+        <div class="brand">
+          <!-- Horizontal cw logo image -->
+          <img class="brand-mark" src="img/cw_logo_horizontal.png" alt="charity: water logo" width="200" height="40" />
+          <div class="brand-text">
+            <div class="sub">charity: water — play &amp; learn</div>
+          </div>
+        </div>
+      </div>
+      <div class="box small" aria-hidden="true">⏳ <span id="timer" aria-live="polite">60</span></div>
     </div>
   </header>
 
   <!-- Main Play Area -->
   <main class="main-area">
-    <button id="startBtn" class="start-btn">Click To Play</button>
-    <div id="bucket" class="bucket">🪣</div>
+    <button id="startBtn" class="start-btn" aria-expanded="false">Click To Play</button>
+    <form id="difficultyMenu" class="difficulty-menu" aria-label="Select difficulty">
+      <fieldset>
+        <legend>Choose difficulty</legend>
+        <label class="difficulty-option">
+          <input type="radio" name="difficulty" value="easy" />
+          <div>
+            <div class="opt-title">Easy</div>
+            <div class="opt-desc">
+              <ul>
+                <li>Drops every ~1000ms</li>
+                <li>Time: 90 seconds</li>
+                <li>Win target: 15 points</li>
+              </ul>
+            </div>
+          </div>
+        </label>
+        <label class="difficulty-option">
+          <input type="radio" name="difficulty" value="normal" checked />
+          <div>
+            <div class="opt-title">Normal</div>
+            <div class="opt-desc">
+              <ul>
+                <li>Drops every ~800ms</li>
+                <li>Time: 60 seconds</li>
+                <li>Win target: 30 points</li>
+              </ul>
+            </div>
+          </div>
+        </label>
+        <label class="difficulty-option">
+          <input type="radio" name="difficulty" value="hard" />
+          <div>
+            <div class="opt-title">Hard</div>
+            <div class="opt-desc">
+              <ul>
+                <li>Drops every ~600ms</li>
+                <li>Time: 45 seconds</li>
+                <li>Win target: 40 points</li>
+              </ul>
+            </div>
+          </div>
+        </label>
+      </fieldset>
+    </form>
+    <div id="bucket" class="bucket"><img src="img/water-can-transparent.png" alt="Water can" /></div>
     <button id="resetBtn" class="reset-btn hidden">Reset</button>
   </main>
 
@@ -31,6 +83,12 @@
     </div>
   </footer>
 
+  <!-- In-play HUD -->
+  <div id="gameHud" class="game-hud" aria-hidden="true">
+    <div class="hud-line" id="hudDifficulty">Difficulty: Normal</div>
+    <div class="hud-line" id="hudTarget">Win target: 30</div>
+  </div>
+
   <!-- Game Over Screen -->
   <div id="gameOverScreen" class="game-over hidden">
     <h2>Game Over</h2>
@@ -40,5 +98,10 @@
   </div>
 
   <script src="script.js"></script>
+  <!-- Fixed charity info (bottom-left) -->
+  <div class="charity-info" aria-hidden="false">
+    <p>Learn more: <a href="https://www.charitywater.org" target="_blank" rel="noopener noreferrer">charity: water</a></p>
+    <p>Donate: <a href="https://www.charitywater.org/donate" target="_blank" rel="noopener noreferrer">Give</a></p>
+  </div>
 </body>
 </html>

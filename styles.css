@@ -1,3 +1,9 @@
+:root {
+  --font-sans: 'Montserrat', Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap');
+
 /* Charity: water Brand Colors */
 :root {
   --yellow: #FFC907;
@@ -8,6 +14,9 @@
   --red: #F5402C;
   --dark-green: #159A48;
   --pink: #F16061;
+  --bg-sky: linear-gradient(180deg, #9ED9F6 0%, #2E9DF7 60%);
+  --cloud-white: #ffffff;
+  --muted: rgba(255,255,255,0.85);
 }
 
 /* Reset and Fullscreen Setup */
@@ -16,8 +25,8 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden; /* Prevent scrollbars */
-  font-family: Inter, system-ui, Segoe UI, Roboto, sans-serif;
-  background: var(--blue); /* fallback for sky area */
+  font-family: var(--font-sans);
+  background: var(--bg-sky); /* sky gradient */
   display: flex;
   flex-direction: column;
 }
@@ -26,8 +35,9 @@ html, body {
 .cloud-header {
   position: relative;
   width: 100%;
-  height: 12vh;
-  background: white;
+  height: clamp(8vh, 10vh, 12vh);
+  background: var(--cloud-white);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
 } 
 
 /* Boxes inside cloud */
@@ -38,24 +48,36 @@ html, body {
   left: 0;
   right: 0;
   display: flex;
+  gap: 1rem;
   justify-content: space-between;
   align-items: center;
-  padding: 0 2vw;
+  padding: 0 3vw;
 }
 .box {
-  background: #ffffff;
-  border-radius: 2vw;
-  box-shadow: 0 4px 8px rgb(0, 0, 0);
+  background: var(--cloud-white);
+  border-radius: 1.2rem;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: bold;
+  font-weight: 700;
   color: var(--blue);
-  border: 2px solid var(--light-blue);
-  transition: all 0.2s ease;
+  border: 1px solid var(--light-blue);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
-.box.small { width: 6vw; height: 6vh; font-size: 1.5vw; }
-.box.large { flex: 1; margin: 0 2vw; height: 6vh; font-size: 1.5vw; }
+.box.small { width: clamp(48px, 6vw, 72px); height: clamp(40px, 6vh, 64px); font-size: clamp(14px, 1.2vw, 20px); padding: 0.4rem; }
+.box.large { flex: 1; margin: 0 1rem; height: clamp(48px, 6vh, 72px); font-size: clamp(16px, 1.4vw, 22px); padding: 0.6rem 1rem; }
+
+.brand { display:flex; align-items:center; gap:0.8rem; }
+.brand-mark { font-size: clamp(20px, 2.6vw, 36px); }
+.brand-mark[src] {
+  display: block;
+  max-height: clamp(28px, 4vh, 44px);
+  width: auto;
+}
+.brand-text { text-align: left; color: var(--blue); }
+.brand-text .title { font-size: clamp(14px, 1.4vw, 20px); font-weight:800; }
+.brand-text .sub { font-size: clamp(10px, 0.9vw, 12px); color: var(--muted); font-weight:600; }
 
 
 
@@ -69,26 +91,115 @@ html, body {
   justify-content: center;
 }
 
+/* Difficulty menu styles */
+.difficulty-menu {
+  position: absolute;
+  /* hidden by default, will display below the start button when toggled */
+  top: calc(50% + 3.2rem); /* positioned below center; adjusted visually */
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.6rem;
+  z-index: 8; /* lower than start button so play button remains clickable/visible */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.difficulty-option {
+  background: rgba(255,255,255,0.92);
+  border-radius: 12px;
+  padding: 0.5rem 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  border: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.difficulty-option:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+.difficulty-option input { display:none; }
+.difficulty-option .opt-title { font-weight:800; color:var(--blue); }
+.difficulty-option .opt-desc { font-size:12px; color:rgba(0,0,0,0.6); }
+.difficulty-option input:checked + div {
+  border-left: 3px solid var(--blue);
+  padding-left: 0.6rem;
+  background: linear-gradient(90deg, rgba(46,157,247,0.1), transparent);
+}
+
+/* Make legend more visible on the sky background */
+.difficulty-menu legend {
+  color: white;
+  font-weight: 800;
+  position: absolute;
+  top: -1.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap; /* keep text on one line */
+  z-index: 60; /* ensure the legend sits above options */
+  pointer-events: none;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3); /* subtle readability help */
+}
+
+/* list bullet styling */
+.difficulty-option .opt-desc ul { margin: 0.25rem 0 0 1rem; padding: 0; }
+.difficulty-option .opt-desc li { list-style: disc; margin-left: 0.4rem; margin-bottom: 0.15rem; }
+
+/* HUD: small indicator during play */
+.game-hud {
+  position: fixed;
+  left: 1rem;
+  top: 12vh;
+  background: rgba(0,0,0,0.34);
+  color: white;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.6rem;
+  font-weight: 700;
+  z-index: 1000;
+  display: none; /* shown during play */
+}
+.game-hud .hud-line { font-size: 13px; }
+
+@media (max-width: 520px) {
+  .difficulty-menu { top: 18vh; gap: 0.4rem; }
+  .difficulty-option { padding: 0.4rem 0.6rem; }
+}
+
+@media (max-width: 520px) {
+  /* on very small screens stack options and reduce footprint */
+  .difficulty-menu { flex-direction: column; top: 4.5vh; gap: 0.4rem; }
+  .difficulty-option { padding: 0.35rem 0.5rem; }
+  .difficulty-menu { z-index: 8; }
+}
+
 /* Start Button */
 .start-btn {
-  background: white;
-  border: 2px solid var(--red);
-  border-radius: 30px;
-  padding: 15px 40px;
-  font-size: 1.2em;
-  font-weight: bold;
+  background: linear-gradient(180deg, var(--cloud-white) 0%, #f7f7f7 100%);
+  border: none;
+  border-radius: 999px;
+  padding: 0.8rem 1.8rem;
+  font-size: clamp(14px, 1.6vw, 20px);
+  font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 4px 8px rgb(0, 0, 0);
-  color: #F5402C;
-  transition: all 0.3s ease;
-  z-index: 10;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+  color: var(--red);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  z-index: 40; /* ensure start button sits above the difficulty menu */
 }
 
 .start-btn:hover {
-  background: var(--red);
-  color: white;
-  transform: scale(1.05);
-  box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 40px rgba(0,0,0,0.16);
+}
+
+.start-btn:focus {
+  outline: 3px solid rgba(46,157,247,0.28);
+  outline-offset: 3px;
+  transform: translateY(-3px);
 }
 
 .start-btn:active {
@@ -114,16 +225,34 @@ html, body {
   margin-bottom: 1vw;
 }
 
+/* Footer links */
+.footer-links {
+  
+  margin-top: 0.6rem;
+  color: rgba(255,255,255,0.95);
+  font-size: clamp(12px, 1vw, 14px);
+}
+.footer-links a {
+  color: var(--yellow);
+  font-weight: 700;
+  text-decoration: none;
+}
+.footer-links a:focus,
+.footer-links a:hover {
+  text-decoration: underline;
+  outline: none;
+}
+
 /* Good Job popup */
 .goodjob {
   background: var(--green);
   color: white;
-  font-size: 1vw;
-  font-weight: bold;
-  padding: 1vw 2vh;
-  border-radius: 4vw;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-  transition: all 0.3s ease;
+  font-size: clamp(12px, 1vw, 16px);
+  font-weight: 700;
+  padding: 0.6rem 1rem;
+  border-radius: 1.6rem;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+  transition: transform 0.22s ease, opacity 0.22s ease;
 }
 .hidden {
   opacity: 0;
@@ -139,11 +268,33 @@ html, body {
 /* Water Droplets */
 .droplet {
   position: absolute;
-  width: 2vw;
-  height: 2vh;
+  width: clamp(26px, 2.6vw, 48px);
+  height: clamp(26px, 2.6vh, 48px);
   text-align: center;
-  font-size: 2vw;
-  line-height: 2vw;
+  font-size: clamp(20px, 2.6vw, 36px);
+  line-height: clamp(26px, 2.6vw, 48px);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Droplet animations */
+@keyframes collect {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.8; }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+@keyframes miss {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.2); opacity: 0; }
+}
+
+.droplet.collecting {
+  animation: collect 0.4s ease-out forwards;
+}
+
+.droplet.missing {
+  animation: miss 0.6s ease-in forwards;
 }
 
 
@@ -152,13 +303,19 @@ html, body {
 /* Bucket styling */
 .bucket {
   position: absolute;
-  bottom: 21vh;
-  width: 4vw;
-  height: 4vh;
-  font-size: 4vw;
+  bottom: clamp(16vh, 18vh, 22vh);
+  width: clamp(80px, 6vw, 120px);
+  height: clamp(80px, 6vh, 120px);
   text-align: center;
   pointer-events: none;
-  transition: transform 0.05s linear;
+  transition: transform 0.06s linear;
+}
+
+.bucket img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 /* Game over overlay */
@@ -167,14 +324,14 @@ html, body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 3vw;
-  font-weight: bold;
+  font-size: clamp(18px, 3vw, 28px);
+  font-weight: 800;
   text-align: center;
-  color: white;
-  text-shadow: 0 4px 10px rgba(0,0,0,0.4);
-  background: rgba(0,0,0,0.5);
-  padding: 6vh 10vw;
-  border-radius: 4vw;
+  color: var(--cloud-white);
+  text-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  background: linear-gradient(150deg, rgba(21,154,72,0.95) 0%, rgba(46,157,247,0.95) 100%);
+  padding: clamp(20px, 6vh, 48px) clamp(20px, 10vw, 80px);
+  border-radius: 1.6rem;
   z-index: 999;
   opacity: 1;
   transition: opacity 0.3s ease;
@@ -191,24 +348,29 @@ html, body {
 
 .restart-btn {
   position: relative;
-  margin-top: 1vw;
-  margin-bottom: 1vw;
-  width: 15vw;
-  height: 6vh;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  width: clamp(140px, 15vw, 240px);
+  height: clamp(44px, 6vh, 64px);
   text-align: center;
-  font-size: 1vw;
-  padding: 10px 25px;
+  font-size: clamp(14px, 1vw, 18px);
+  padding: 10px 20px;
   background-color: var(--dark-green);
   border: none;
   border-radius: 12px;
   color: white;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 .restart-btn:hover {
-  background-color: var(--dark-green);
-  transform: scale(1.20);
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 14px 34px rgba(0,0,0,0.16);
+}
+
+.restart-btn:focus {
+  outline: 3px solid rgba(21,154,72,0.22);
+  outline-offset: 3px;
 }
 
 /* Reset button (bottom right corner, visible only during play) */
@@ -219,20 +381,69 @@ html, body {
   background-color: var(--yellow);
   color: black;
   border: none;
-  border-radius: 1vw;
-  font-weight: bold;
-  font-size: 1vw;
-  padding: 1vw 10vh;
+  border-radius: 0.8rem;
+  font-weight: 800;
+  font-size: clamp(12px, 1vw, 16px);
+  padding: 0.6rem 1rem;
   cursor: pointer;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-  transition: all 0.2s ease;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
   z-index: 1000;
 }
 
 .reset-btn:hover {
-  transform: scale(1.1);
+  transform: translateY(-2px) scale(1.02);
+}
+
+.reset-btn:focus {
+  outline: 3px solid rgba(255,201,7,0.22);
+  outline-offset: 3px;
+}
+
+/* Make main area focus visible so keyboard users know focus location */
+.main-area:focus {
+  box-shadow: 0 0 0 4px rgba(46,157,247,0.07) inset;
+}
+
+/* Fixed charity info (bottom-left) */
+.charity-info {
+  position: fixed;
+  bottom: 2vh;
+  left: 1vw;
+  background: rgba(0,0,0,0.45);
+  color: white;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.6rem;
+  font-weight: 700;
+  font-size: clamp(11px, 1vw, 13px);
+  text-align: left;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+  z-index: 1000;
+}
+.charity-info a { color: var(--yellow); font-weight: 800; text-decoration: none; }
+.charity-info a:hover, .charity-info a:focus { text-decoration: underline; }
+
+@media (max-width: 520px) {
+  .charity-info { left: 50%; transform: translateX(-50%); bottom: 3vh; }
+}
+
+/* Small screen tweaks */
+@media (max-width: 520px) {
+  .header-boxes { padding: 0 2vw; gap: 0.6rem; }
+  .brand-text .title { font-size: 14px; }
+  .brand-text .sub { display: none; }
+  .start-btn { padding: 0.6rem 1.2rem; font-size: 16px; }
+  .bucket { bottom: 20vh; }
+  .game-over { width: 90%; padding: 1.2rem; }
 }
 
 .reset-btn.hidden {
   display: none;
+}
+
+/* When .open is applied to the menu, show it (used by JS toggle) */
+.difficulty-menu.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
 }
